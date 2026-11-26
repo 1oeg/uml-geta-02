@@ -1,0 +1,23 @@
+@startuml
+!include ../../_style.puml
+left to right direction
+
+actor "Разработчик" as dev
+actor "Тестировщик" as qa
+actor "CI-сервер" as ci
+
+rectangle "Система автоматического тестирования" {
+  usecase "Запустить набор тестов" as UC1
+  usecase "Посмотреть отчёт о прогоне" as UC2
+  usecase "Настроить интеграцию с CI" as UC3
+  usecase "Пометить тест как флаки" as UC4
+  usecase "Запустить тесты по расписанию" as UC5
+}
+
+dev -- UC1
+dev -- UC2
+qa  -right- UC2
+qa  -- UC4
+ci  -- UC1
+ci  -- UC5
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+!include ../../_style.puml
+
+actor "Разработчик" as dev
+participant "Веб-интерфейс" as ui
+participant "Сервис запуска" as runner
+participant "Исполнитель тестов" as exec
+database "БД прогонов" as db
+participant "CI-сервер" as ci
+
+dev -> ui : запустить набор("regression")
+ui -> runner : POST /runs {suite: regression}
+runner -> exec : выполнить(набор)
+exec -> ci : запросить артефакты сборки
+ci --> exec : артефакты
+exec --> runner : результаты
+runner -> db : сохранить прогон
+runner --> ui : runId
+ui --> dev : ссылка на отчёт
+@enduml
