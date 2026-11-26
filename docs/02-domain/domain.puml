@@ -1,0 +1,70 @@
+@startuml
+!include ../../_style.puml
+
+package "Прогоны" {
+  class НаборТестов {
+    + id : UUID
+    + название : String
+    + проект : String
+    + карантин : boolean
+  }
+  class Прогон {
+    + id : UUID
+    + датаСтарта : DateTime
+    + датаОкончания : DateTime
+    + статус : СтатусПрогона
+    + инициатор : String
+  }
+  class РезультатТеста {
+    + статус : СтатусТеста
+    + длительностьМс : int
+    + сообщениеОбОшибке : String
+    + лог : String
+  }
+  class Отчёт {
+    + id : UUID
+    + ссылка : String
+    + сформирован : DateTime
+  }
+}
+
+package "Каталог тестов" {
+  class Тест {
+    + id : UUID
+    + имя : String
+    + путь : String
+    + флаки : boolean
+    + причинаФлаки : String
+  }
+  class Проект {
+    + id : UUID
+    + название : String
+    + репозиторий : String
+  }
+  class ПравилоКарантина {
+    + срокДней : int
+    + максПроцентФлаки : int
+    + блокироватьСборку : boolean
+  }
+}
+
+package "Интеграции" {
+  interface CIAdapter {
+    + запроситьАртефакты(проект) : Артефакты
+    + отправитьСтатус(прогон)
+  }
+  class GitHubActionsAdapter
+  class GitLabCIAdapter
+}
+
+Проект "1" *-- "1..*" НаборТестов
+НаборТестов "1" *-- "1..*" Тест
+НаборТестов "1" -- "0..*" Прогон
+Прогон "1" *-- "1..*" РезультатТеста
+РезультатТеста "1" --> "1" Тест : относится к
+Прогон "1" -- "0..1" Отчёт
+Проект "1" -- "0..1" ПравилоКарантина
+CIAdapter <|.. GitHubActionsAdapter
+CIAdapter <|.. GitLabCIAdapter
+Прогон ..> CIAdapter : <<use>>
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+!include ../../_style.puml
+
+object "proj1 : Проект" as proj1 {
+  название = "checkout-service"
+  репозиторий = "git@.../checkout"
+}
+object "suite42 : НаборТестов" as suite42 {
+  название = "regression"
+  карантин = false
+}
+object "run777 : Прогон" as run777 {
+  статус = "Завершён"
+  инициатор = "ivanov"
+}
+object "t1 : Тест" as t1 {
+  имя = "test_payment_timeout"
+  флаки = true
+}
+object "t2 : Тест" as t2 {
+  имя = "test_cart_total"
+  флаки = false
+}
+object "r1 : РезультатТеста" as r1 {
+  статус = "FAIL"
+  длительностьМс = 1240
+}
+object "r2 : РезультатТеста" as r2 {
+  статус = "PASS"
+  длительностьМс = 310
+}
+object "rule1 : ПравилоКарантина" as rule1 {
+  срокДней = 14
+  блокироватьСборку = false
+}
+
+proj1 -- suite42
+suite42 -- run777
+suite42 -- t1
+suite42 -- t2
+run777 -- r1
+run777 -- r2
+r1 -- t1
+r2 -- t2
+proj1 -- rule1
+@enduml
