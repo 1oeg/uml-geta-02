@@ -1,0 +1,21 @@
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F4F8FC
+  BorderColor #2E5E8C
+  ArrowColor #2E5E8C
+}
+skinparam usecase {
+  BackgroundColor #EAF2FB
+  BorderColor #2E5E8C
+  ArrowColor #2E5E8C
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #2E5E8C
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #C9A227
+}
