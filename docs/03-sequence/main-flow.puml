@@ -1,0 +1,43 @@
+@startuml
+!include ../../_style.puml
+title ВИ-01 «Запустить набор тестов»: основной сценарий
+
+actor "Разработчик" as dev
+participant "Веб-интерфейс" as ui
+participant "RunnerService" as svc
+participant "TestExecutor" as exec
+database "БД прогонов" as db
+
+dev -> ui : запуститьНабор("regression")
+activate ui
+ui -> svc : создатьПрогон(проект, набор)
+activate svc
+svc -> db : INSERT run (статус=Выполняется)
+activate db
+db -> svc : runId
+deactivate db
+svc -> ui : runId
+deactivate svc
+ui -> dev : прогон запущен
+
+loop для каждого теста в наборе
+    svc -> exec : выполнить(тест)
+    activate exec
+    exec -> db : INSERT result (статус, длительность)
+    activate db
+    db -> exec : ok
+    deactivate db
+    exec -> svc : результат
+    deactivate exec
+end
+
+svc -> db : UPDATE run (статус=Завершён)
+activate db
+db -> svc : ok
+deactivate db
+svc -> ui : отчёт готов
+activate ui
+ui -> dev : ссылка на отчёт
+deactivate ui
+deactivate ui
+@enduml

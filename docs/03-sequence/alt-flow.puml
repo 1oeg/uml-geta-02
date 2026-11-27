@@ -1,0 +1,53 @@
+@startuml
+!include ../../_style.puml
+title ВИ-01 «Запустить набор тестов»: исключения
+
+actor "Разработчик" as dev
+participant "Веб-интерфейс" as ui
+participant "RunnerService" as svc
+participant "TestExecutor" as exec
+database "БД прогонов" as db
+queue "Очередь событий" as bus
+
+dev -> ui : запуститьНабор("regression")
+activate ui
+ui -> svc : создатьПрогон(проект, набор)
+activate svc
+
+alt набор в карантине
+    svc -> ui : предупреждение: результаты не блокируют сборку
+    ui -> dev : подтвердите запуск
+
+else CI-сервер недоступен
+    svc -> db : INSERT run (статус=Ошибка инфраструктуры)
+    svc -> ui : ошибка инфраструктуры
+    svc -> bus : RunInfrastructureError
+    ui -> dev : предложение повторить позже
+
+else активный прогон уже есть
+    svc -> ui : предложение присоединиться к runId
+    ui -> dev : выбор: присоединиться / ждать
+
+else запуск разрешён
+    opt включён fail-fast
+        svc -> exec : выполнить(тест)
+        activate exec
+        exec -> svc : FAIL
+        deactivate exec
+        svc -> db : UPDATE run (статус=Остановлен)
+    end
+    svc -> exec : выполнить(набор)
+    activate exec
+    exec -> db : INSERT result
+    db -> exec : ok
+    exec -> svc : результаты
+    deactivate exec
+    svc -> db : UPDATE run (статус=Завершён)
+    svc -> bus : RunCompleted
+    svc -> ui : отчёт готов
+end
+
+deactivate svc
+ui -> dev : результат
+deactivate ui
+@enduml

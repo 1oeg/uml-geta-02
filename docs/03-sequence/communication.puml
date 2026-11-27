@@ -1,0 +1,19 @@
+@startuml
+!include ../../_style.puml
+title Диаграмма коммуникации: запуск набора тестов
+
+object "<u>:Разработчик</u>" as dev
+object "<u>ui : Веб-интерфейс</u>" as ui
+object "<u>svc : RunnerService</u>" as svc
+object "<u>exec : TestExecutor</u>" as exec
+object "<u>db : БД прогонов</u>" as db
+
+dev -- ui  : 1: запуститьНабор("regression") >
+ui  -- svc : 2: создатьПрогон(проект, набор) >
+svc -- db  : 2.1: INSERT run >
+svc -- exec : 2.2: выполнить(набор) >
+exec -- db : 2.2.1: INSERT result >
+exec -- svc : 3: результаты <
+svc -- db  : 4: UPDATE run (Завершён) >
+svc -- ui  : 5: отчёт готов <
+@enduml
