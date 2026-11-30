@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Component>
+title Уровень 3 – Components: контейнер «Runner API»
+
+Container(spa, "Веб-интерфейс", "React")
+Container(exec, "TestExecutor", "Kotlin")
+ContainerDb(db, "БД прогонов", "PostgreSQL")
+ContainerDb(search, "Поисковый индекс", "OpenSearch")
+ContainerQueue(bus, "Очередь событий", "RabbitMQ")
+System_Ext(ci, "CI-сервер")
+
+Container_Boundary(api, "Runner API") {
+  Component(runCtrl, "RunController", "Spring MVC", "REST-эндпоинты запуска и отчётов")
+  Component(runSvc, "RunService", "Kotlin", "Оркестрация прогона, статусы")
+  Component(suiteSvc, "SuiteService", "Kotlin", "Наборы тестов, карантин")
+  Component(flakyPolicy, "FlakyPolicy", "Kotlin", "Расчёт индекса нестабильности, правила карантина")
+  Component(ciAdapter, "CIAdapter", "Kotlin", "Интеграция с GitHub Actions / GitLab CI")
+  Component(repo, "JPA Repositories", "Spring Data", "Доступ к БД")
+  Component(eventPub, "EventPublisher", "Kotlin", "Публикация доменных событий")
+}
+
+Rel(spa, runCtrl, "POST /runs, GET /runs/{id}", "JSON/HTTPS")
+Rel(runCtrl, runSvc, "вызывает")
+Rel(runSvc, suiteSvc, "использует")
+Rel(runSvc, flakyPolicy, "использует")
+Rel(runSvc, ciAdapter, "запрашивает артефакты", "HTTPS")
+Rel(ciAdapter, ci, "HTTPS")
+Rel(runSvc, repo, "использует")
+Rel(repo, db, "читает и пишет", "JDBC")
+Rel(runSvc, eventPub, "публикует RunCompleted")
+Rel(eventPub, bus, "AMQP")
+Rel(suiteSvc, search, "ищет", "HTTP")
+Rel(bus, exec, "доставляет задания", "AMQP")
+
+SHOW_LEGEND()
+@enduml

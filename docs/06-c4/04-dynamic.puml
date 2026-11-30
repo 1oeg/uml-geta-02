@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Dynamic>
+title Динамический вид C4: сценарий «Запуск набора тестов»
+
+Person(dev, "Разработчик")
+Container(spa, "Веб-интерфейс", "React")
+Container(api, "Runner API", "Spring Boot")
+ContainerDb(db, "БД прогонов", "PostgreSQL")
+ContainerQueue(bus, "Очередь событий", "RabbitMQ")
+Container(exec, "TestExecutor", "Kotlin")
+System_Ext(ci, "CI-сервер")
+
+RelIndex(1, dev, spa, "Запускает набор regression")
+RelIndex(2, spa, api, "POST /runs", "JSON/HTTPS")
+RelIndex(3, api, db, "INSERT run (Выполняется)")
+RelIndex(4, api, ci, "Запрашивает артефакты сборки")
+RelIndex(5, api, bus, "Публикует RunStarted")
+RelIndex(6, bus, exec, "Доставляет задание")
+RelIndex(7, exec, db, "INSERT result (по каждому тесту)")
+RelIndex(8, exec, api, "Возвращает результаты")
+RelIndex(9, api, db, "UPDATE run (Завершён)")
+RelIndex(10, api, spa, "Отчёт готов")
+
+SHOW_LEGEND()
+@enduml
