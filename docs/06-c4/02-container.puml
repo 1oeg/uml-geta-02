@@ -1,0 +1,39 @@
+@startuml
+!include <C4/C4_Container>
+title Уровень 2 – Containers: Система автоматического тестирования
+
+Person(dev, "Разработчик")
+Person(qa, "Тестировщик")
+Person(admin, "Администратор CI")
+
+System_Boundary(ats, "Система автоматического тестирования") {
+  Container(spa, "Веб-интерфейс", "React", "Запуск прогонов, отчёты, история, карантин")
+  Container(api, "Runner API", "Kotlin / Spring Boot", "REST, оркестрация прогонов")
+  Container(exec, "TestExecutor", "Kotlin", "Выполнение тестов, запись результатов")
+  Container(worker, "Планировщик", "Kotlin", "Прогоны по расписанию, расчёт индекса нестабильности")
+  ContainerDb(db, "БД прогонов", "PostgreSQL", "Проекты, наборы, тесты, прогоны, результаты")
+  ContainerDb(search, "Поисковый индекс", "OpenSearch", "Поиск по истории прогонов и логам")
+  ContainerQueue(bus, "Очередь событий", "RabbitMQ", "Доменные события: RunCompleted, RunInfrastructureError")
+}
+
+System_Ext(ci, "CI-сервер")
+System_Ext(repo, "Репозиторий с кодом")
+System_Ext(notify, "Система уведомлений")
+
+Rel(dev, spa, "Пользуется", "HTTPS")
+Rel(qa, spa, "Пользуется", "HTTPS")
+Rel(admin, spa, "Пользуется", "HTTPS")
+Rel(spa, api, "Вызывает", "JSON/HTTPS")
+Rel(api, db, "Читает и пишет", "JDBC")
+Rel(api, search, "Ищет", "HTTP")
+Rel(api, bus, "Публикует события", "AMQP")
+Rel(bus, exec, "Доставляет задания на прогон", "AMQP")
+Rel(exec, db, "Пишет результаты", "JDBC")
+Rel(exec, repo, "Забирает тесты", "Git/HTTPS")
+Rel(api, ci, "Запрашивает артефакты, отдаёт статус", "HTTPS")
+Rel(bus, worker, "Доставляет события", "AMQP")
+Rel(worker, db, "Читает историю, пишет индекс", "JDBC")
+Rel(worker, notify, "Шлёт уведомления", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
