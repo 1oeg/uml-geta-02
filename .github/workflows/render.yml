@@ -2,9 +2,10 @@ name: Render UML
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   render:
