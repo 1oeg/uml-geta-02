@@ -1,0 +1,38 @@
+name: Render UML
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Download PlantUML
+        run: |
+          curl -L -o plantuml.jar \
+            https://github.com/plantuml/plantuml/releases/download/v1.2025.2/plantuml-1.2025.2.jar
+
+      - name: Render all .puml
+        run: |
+          mkdir -p out
+          java -jar plantuml.jar -tpng -o out docs/**/*.puml
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: uml-rendered
+          path: out/
