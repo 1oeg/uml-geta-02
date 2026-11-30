@@ -1,0 +1,34 @@
+@startuml
+!include ../../_style.puml
+title Диаграмма развёртывания (UML): Система автоматического тестирования
+
+node "Kubernetes-кластер" as k8s {
+  node "Pod: runner-api (x2)" as podapi {
+    artifact "runner-api.jar" as apiJar
+  }
+  node "Pod: test-executor (x3)" as podexec {
+    artifact "test-executor.jar" as execJar
+  }
+  node "Pod: scheduler (x1)" as podsched {
+    artifact "scheduler.jar" as schedJar
+  }
+}
+
+node "Сервер БД" as dbnode {
+  database "PostgreSQL 16" as pg
+}
+node "Кластер поиска" as searchnode {
+  database "OpenSearch 2.x" as os
+}
+node "Брокер сообщений" as mqnode {
+  queue "RabbitMQ 3.13" as rabbit
+}
+
+apiJar ..> pg : JDBC/5432
+apiJar ..> rabbit : AMQP/5672
+apiJar ..> os : HTTP/9200
+execJar ..> pg : JDBC/5432
+execJar ..> rabbit : AMQP/5672
+schedJar ..> pg : JDBC/5432
+schedJar ..> rabbit : AMQP/5672
+@enduml
